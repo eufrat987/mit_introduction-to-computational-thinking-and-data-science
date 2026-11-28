@@ -368,7 +368,10 @@ def calc_95_ci(populations, t):
 
         I.e., you should return a tuple containing (mean, width)
     """
-    pass  # TODO
+    mean = calc_pop_avg(populations, t)
+    std = calc_pop_std(populations, t)
+
+    return (mean, 1.96* std / math.sqrt(len(populations)))# TODO
 
 
 ##########################
