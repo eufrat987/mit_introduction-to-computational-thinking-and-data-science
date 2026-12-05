@@ -391,11 +391,13 @@ class ResistantBacteria(SimpleBacteria):
                 bacteria cell. This is the maximum probability of the
                 offspring acquiring antibiotic resistance
         """
-        pass  # TODO
+        self.birth_prob = birth_prob
+        self.death_prob = death_prob
+        self.resistant = resistant
+        self.mat_prob = mat_prob
 
     def get_resistant(self):
-        """Returns whether the bacteria has antibiotic resistance"""
-        pass  # TODO
+        return self.resistant
 
     def is_killed(self):
         """Stochastically determines whether this bacteria cell is killed in
@@ -409,7 +411,9 @@ class ResistantBacteria(SimpleBacteria):
             bool: True if the bacteria dies with the appropriate probability
                 and False otherwise.
         """
-        pass  # TODO
+        if self.get_resistant():
+            re = random.random() < self.death_prob
+        else: return random.random() < self.death_prob / 4
 
     def reproduce(self, pop_density):
         """
@@ -440,7 +444,9 @@ class ResistantBacteria(SimpleBacteria):
             as this bacteria. Otherwise, raises a NoChildException if this
             bacteria cell does not reproduce.
         """
-        pass  # TODO
+        if random.random() < self.birth_prob * (1 - pop_density):
+            return ResistantBacteria()
+        else: raise NoChildException()
 
 
 class TreatedPatient(Patient):
@@ -463,14 +469,15 @@ class TreatedPatient(Patient):
         Don't forget to call Patient's __init__ method at the start of this
         method.
         """
-        pass  # TODO
+        Patient.__init__(bacteria, max_pop)
+        self.on_antibiotic = False
 
     def set_on_antibiotic(self):
         """
         Administer an antibiotic to this patient. The antibiotic acts on the
         bacteria population for all subsequent time steps.
         """
-        pass  # TODO
+        self.on_antibiotic = True
 
     def get_resist_pop(self):
         """
@@ -479,7 +486,10 @@ class TreatedPatient(Patient):
         Returns:
             int: the number of bacteria with antibiotic resistance
         """
-        pass  # TODO
+        s = 0
+        for b in self.bacteria:
+            if b.get_resistant(): s+=1
+        return s
 
     def update(self):
         """
@@ -506,7 +516,34 @@ class TreatedPatient(Patient):
         Returns:
             int: The total bacteria population at the end of the update
         """
-        pass  # TODO
+
+        while len(self.bacteria) > 0:
+            b = self.bacteria.pop()
+            killed = b.is_killed()
+            if not killed:
+                survivors.append(b)
+
+
+        if (self.on_antibiotic):
+            tmp = survivors
+            survivors = []
+            for b in tmp:
+                if b.get_resistant(): survivors += [b]
+        else:
+            pass
+
+        # Reproduction of survivors
+        pop_density = len(survivors) / self.max_pop
+        for b in survivors:
+            try:
+                birth = b.reproduce(pop_density)
+                self.bacteria.append(SimpleBacteria(b.birth_prob, b.death_prob))
+            except:
+                pass
+
+        self.bacteria += survivors
+
+        return len(self.bacteria)
 
 
 ##########################
