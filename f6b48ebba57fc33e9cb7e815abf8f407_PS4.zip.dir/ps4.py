@@ -445,7 +445,9 @@ class ResistantBacteria(SimpleBacteria):
             bacteria cell does not reproduce.
         """
         if random.random() < self.birth_prob * (1 - pop_density):
-            return ResistantBacteria()
+            r = self.resistant
+            if random.random() < self.mut_prob * (1 - pop_density): r = True; 
+            return ResistantBacteria(self.birth_prob, self.death_prob, r, self.mat_prob)
         else: raise NoChildException()
 
 
@@ -594,6 +596,8 @@ def simulation_with_antibiotic(num_bacteria,
             resistant_pop[i][j] is the number of resistant bacteria for
             trial i at time step j
     """
+    bacterias = [ResistantBacteria() for i in range(num_bacteria)]
+
     pass  # TODO
 
 
