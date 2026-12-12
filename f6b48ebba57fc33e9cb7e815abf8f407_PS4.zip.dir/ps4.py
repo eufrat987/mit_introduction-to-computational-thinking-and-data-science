@@ -394,7 +394,7 @@ class ResistantBacteria(SimpleBacteria):
         self.birth_prob = birth_prob
         self.death_prob = death_prob
         self.resistant = resistant
-        self.mat_prob = mat_prob
+        self.mut_prob = mut_prob
 
     def get_resistant(self):
         return self.resistant
@@ -471,7 +471,7 @@ class TreatedPatient(Patient):
         Don't forget to call Patient's __init__ method at the start of this
         method.
         """
-        Patient.__init__(bacteria, max_pop)
+        Patient.__init__(self, bacteria, max_pop)
         self.on_antibiotic = False
 
     def set_on_antibiotic(self):
@@ -519,6 +519,7 @@ class TreatedPatient(Patient):
             int: The total bacteria population at the end of the update
         """
 
+        survivors = []
         while len(self.bacteria) > 0:
             b = self.bacteria.pop()
             killed = b.is_killed()
@@ -596,25 +597,55 @@ def simulation_with_antibiotic(num_bacteria,
             resistant_pop[i][j] is the number of resistant bacteria for
             trial i at time step j
     """
-    bacterias = [ResistantBacteria() for i in range(num_bacteria)]
 
-    pass  # TODO
+
+    n1 = []
+    n2 = []
+    for t in range(num_trials):
+        bacterias = [ResistantBacteria(birth_prob, death_prob, resistant, mut_prob) for i in range(num_bacteria)]
+        patient = TreatedPatient(bacterias, max_pop)
+        n1 += [[]];
+        n2 += [[]];
+        for s in range(150):
+            patient.update()
+            n1[t] += [patient.get_total_pop()]
+            n2[t] += [patient.get_resist_pop()]
+
+        patient.set_on_antibiotic()
+        for s in range(250):
+            patient.update()
+            n1[t] += [patient.get_total_pop()]
+            n2[t] += [patient.get_resist_pop()]
+
+    p1 = []
+    p2 = []
+    x = []
+    for s in range(400):
+        x += [s]
+        p1 += [calc_pop_avg(n1, s)]
+        p2 += [calc_pop_avg(n2, s)]
+
+    make_two_curve_plot(x, p1, p2, 'total num', 'resitant num', 'time', 'population', 'Wykresik')
+
+    return [n1, n2]
+
+        
 
 
 # When you are ready to run the simulations, uncomment the next lines one
 # at a time
-#total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
+# total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
 #                                                      max_pop=1000,
 #                                                      birth_prob=0.3,
 #                                                      death_prob=0.2,
 #                                                      resistant=False,
 #                                                      mut_prob=0.8,
 #                                                      num_trials=50)
-#
-#total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
-#                                                      max_pop=1000,
-#                                                      birth_prob=0.17,
-#                                                      death_prob=0.2,
-#                                                      resistant=False,
-#                                                      mut_prob=0.8,
-#                                                      num_trials=50)
+
+total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
+                                                     max_pop=1000,
+                                                     birth_prob=0.17,
+                                                     death_prob=0.2,
+                                                     resistant=False,
+                                                     mut_prob=0.8,
+                                                     num_trials=50)
