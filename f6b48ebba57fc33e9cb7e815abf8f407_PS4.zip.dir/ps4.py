@@ -299,16 +299,24 @@ def simulation_without_antibiotic(num_bacteria,
         patient = Patient(bacterias, max_pop)
 
         population_history[t].append(patient.get_total_pop())
-        for _ in range(299):
+        for _ in range(300):
             patient.update()
             population_history[t].append(patient.get_total_pop())
+    
+    p1 = []
+    x = []
+    for s in range(300):
+        x += [s]
+        p1 += [calc_pop_avg(population_history, s)]
+
+    make_one_curve_plot(x, p1, 'time', 'population', 'Wykresik')
 
     return population_history
 
 
 # When you are ready to run the simulation, uncomment the next line
-# populations = simulation_without_antibiotic(100, 1000, 0.1, 0.025, 50)
-# print(populations)
+populations = simulation_without_antibiotic(100, 1000, 0.1, 0.025, 50)
+print(populations)
 ##########################
 # PROBLEM 3
 ##########################
@@ -412,7 +420,7 @@ class ResistantBacteria(SimpleBacteria):
                 and False otherwise.
         """
         if self.get_resistant():
-            re = random.random() < self.death_prob
+            return random.random() < self.death_prob
         else: return random.random() < self.death_prob / 4
 
     def reproduce(self, pop_density):
@@ -447,7 +455,7 @@ class ResistantBacteria(SimpleBacteria):
         if random.random() < self.birth_prob * (1 - pop_density):
             r = self.resistant
             if random.random() < self.mut_prob * (1 - pop_density): r = True; 
-            return ResistantBacteria(self.birth_prob, self.death_prob, r, self.mat_prob)
+            return ResistantBacteria(self.birth_prob, self.death_prob, r, self.mut_prob)
         else: raise NoChildException()
 
 
@@ -528,7 +536,7 @@ class TreatedPatient(Patient):
 
 
         if (self.on_antibiotic):
-            tmp = survivors
+            tmp = survivors.copy()
             survivors = []
             for b in tmp:
                 if b.get_resistant(): survivors += [b]
@@ -642,10 +650,10 @@ def simulation_with_antibiotic(num_bacteria,
 #                                                      mut_prob=0.8,
 #                                                      num_trials=50)
 
-total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
-                                                     max_pop=1000,
-                                                     birth_prob=0.17,
-                                                     death_prob=0.2,
-                                                     resistant=False,
-                                                     mut_prob=0.8,
-                                                     num_trials=50)
+# total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
+#                                                      max_pop=1000,
+#                                                      birth_prob=0.17,
+#                                                      death_prob=0.2,
+#                                                      resistant=False,
+#                                                      mut_prob=0.8,
+#                                                      num_trials=50)
