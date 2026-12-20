@@ -315,8 +315,7 @@ def simulation_without_antibiotic(num_bacteria,
 
 
 # When you are ready to run the simulation, uncomment the next line
-populations = simulation_without_antibiotic(100, 1000, 0.1, 0.025, 50)
-print(populations)
+# populations = simulation_without_antibiotic(100, 1000, 0.1, 0.025, 50)
 ##########################
 # PROBLEM 3
 ##########################
@@ -548,7 +547,7 @@ class TreatedPatient(Patient):
         for b in survivors:
             try:
                 birth = b.reproduce(pop_density)
-                self.bacteria.append(SimpleBacteria(b.birth_prob, b.death_prob))
+                self.bacteria.append(ResistantBacteria(b.birth_prob, b.death_prob))
             except:
                 pass
 
@@ -642,13 +641,13 @@ def simulation_with_antibiotic(num_bacteria,
 
 # When you are ready to run the simulations, uncomment the next lines one
 # at a time
-# total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
-#                                                      max_pop=1000,
-#                                                      birth_prob=0.3,
-#                                                      death_prob=0.2,
-#                                                      resistant=False,
-#                                                      mut_prob=0.8,
-#                                                      num_trials=50)
+total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
+                                                     max_pop=1000,
+                                                     birth_prob=0.3,
+                                                     death_prob=0.2,
+                                                     resistant=False,
+                                                     mut_prob=0.8,
+                                                     num_trials=50)
 
 # total_pop, resistant_pop = simulation_with_antibiotic(num_bacteria=100,
 #                                                      max_pop=1000,
